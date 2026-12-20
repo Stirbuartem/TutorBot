@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System.IO;
+using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Telegram.Bot;
 using Telegram.Bot.Polling;
@@ -11,15 +12,19 @@ using TutorBot.Services;
 var botToken = Environment.GetEnvironmentVariable("BOT_TOKEN") ?? "8305333100:AAHjZtVhzP0moEtsRpYpzNBrmQKMkWvtEZU";
 var adminId = long.Parse(Environment.GetEnvironmentVariable("ADMIN_ID") ?? "1628643464");
 
+// SQLite по умолчанию: файл в папке data
 var connectionString = Environment.GetEnvironmentVariable("CONNECTION_STRING")
-    ?? "Server=localhost;Database=TutorBotDb;Trusted_Connection=True;TrustServerCertificate=True;";
+    ?? "Data Source=db/tutorbot.db";
 
 // По умолчанию БД НЕ удаляем. Если надо сбросить — передай RESET_DB=true.
 var resetDb = string.Equals(Environment.GetEnvironmentVariable("RESET_DB") ?? "false", "true", StringComparison.OrdinalIgnoreCase);
 
 var proxyUrl = Environment.GetEnvironmentVariable("PROXY_URL") ?? "socks5://127.0.0.1:10808";
 
-// === ПОДКЛЮЧЕНИЕ К БД (с ретраями, т.к. MSSQL в Docker стартует не сразу) ===
+// Создаём папку для файла БД (SQLite упадёт, если папки нет)
+Directory.CreateDirectory("db");
+
+// === ПОДКЛЮЧЕНИЕ К БД ===
 bool dbReady = false;
 for (int attempt = 1; attempt <= 10; attempt++)
 {

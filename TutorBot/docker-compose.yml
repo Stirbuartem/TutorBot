@@ -1,25 +1,12 @@
-﻿services:
-  mssql:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    environment:
-      - ACCEPT_EULA=Y
-      - MSSQL_SA_PASSWORD=YourStrong!Password123
-    ports:
-      - "1434:1433"
-    volumes:
-      - mssql_data:/var/opt/mssql
-
+services:
   bot:
     build: .
     environment:
       - BOT_TOKEN=${BOT_TOKEN}
       - ADMIN_ID=1628643464
-      - CONNECTION_STRING=Server=mssql,1433;Database=TutorBotDb;User Id=sa;Password=YourStrong!Password123;TrustServerCertificate=True;
+      - CONNECTION_STRING=Data Source=db/tutorbot.db
       - RESET_DB=false
       - PROXY_URL=socks5://host.docker.internal:10808
-    depends_on:
-      - mssql
+    volumes:
+      - ./db:/app/db
     restart: unless-stopped
-
-volumes:
-  mssql_data:
