@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Telegram.Bot;
@@ -9,20 +9,26 @@ using TutorBot.Models;
 using TutorBot.Services;
 
 // === НАСТРОЙКИ ИЗ ПЕРЕМЕННЫХ ОКРУЖЕНИЯ ===
-var botToken = Environment.GetEnvironmentVariable("BOT_TOKEN") ?? "8305333100:AAHjZtVhzP0moEtsRpYpzNBrmQKMkWvtEZU";
-var adminId = long.Parse(Environment.GetEnvironmentVariable("ADMIN_ID") ?? "1628643464");
+var botToken = (Environment.GetEnvironmentVariable("BOT_TOKEN") ?? "8305333100:AAHjZtVhzP0moEtsRpYpzNBrmQKMkWvtEZU").Trim();
+var adminId = long.Parse((Environment.GetEnvironmentVariable("ADMIN_ID") ?? "1628643464").Trim());
 
-// SQLite по умолчанию: файл в папке data
-var connectionString = Environment.GetEnvironmentVariable("CONNECTION_STRING")
-    ?? "Data Source=db/tutorbot.db";
-
-// По умолчанию БД НЕ удаляем. Если надо сбросить — передай RESET_DB=true.
+var connectionString = Environment.GetEnvironmentVariable("CONNECTION_STRING") ?? "Data Source=db/tutorbot.db";
 var resetDb = string.Equals(Environment.GetEnvironmentVariable("RESET_DB") ?? "false", "true", StringComparison.OrdinalIgnoreCase);
 
-var proxyUrl = Environment.GetEnvironmentVariable("PROXY_URL") ?? "socks5://127.0.0.1:10808";
+// Прокси только если реально задан непустым (на сервере в Нидерландах не задан -> прямое подключение)
+var proxyUrl = Environment.GetEnvironmentVariable("PROXY_URL");
 
-// Создаём папку для файла БД (SQLite упадёт, если папки нет)
-Directory.CreateDirectory("db");
+// Автоматически создаём папку под файл SQLite (например, /app/data или db)
+var dataSource = connectionString.Replace("Data Source=", "", StringComparison.OrdinalIgnoreCase).Split(';')[0].Trim();
+var dbDir = Path.GetDirectoryName(dataSource);
+if (!string.IsNullOrWhiteSpace(dbDir))
+{
+    Directory.CreateDirectory(dbDir);
+}
+else
+{
+    Directory.CreateDirectory("db");
+}
 
 // === ПОДКЛЮЧЕНИЕ К БД ===
 bool dbReady = false;
